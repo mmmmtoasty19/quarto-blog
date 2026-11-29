@@ -1,0 +1,15 @@
+{
+  "hash": "5544a4bc4599f25a3e039a83ff1c0c17",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"NHL API\" #TODO Update title\n# description: \"\"\ndate: \"11/12/2025\"  #Update when live\ndraft: true\ncategories:\n  - R\n  - dataViz\n# Need to explore comments\nhighlight-style: github\n---\n\n### Get All Game ids\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\n# Code to get all game ids\n# loop through each team in a certain season to get ids \n```\n:::\n\n\n### Test Loop\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\n# I should save team names or any other relevant data\n\ngame_ids <- c(\"2025020265\", \"2025020266\", \"2025020267\")\n\npim_df <- purrr::map(game_ids, \\(game_id) {\n    url <- paste0(\"https://api-web.nhle.com/v1/wsc/game-story/\", game_id)\n\n    pim_stats <- httr::GET(url) |> \n        httr::content() |> \n        purrr::pluck(\"summary\", \"teamGameStats\") |> \n        purrr::detect(\\(x) x$category == \"pim\")\n\n    tibble::tibble(\n        game_id = game_id,\n        awayValue = pim_stats$awayValue,\n        homeValue = pim_stats$homeValue\n    ) \n}) |> \n    purrr::list_rbind()\n```\n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

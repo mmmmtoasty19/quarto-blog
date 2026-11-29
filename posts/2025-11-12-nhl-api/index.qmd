@@ -1,0 +1,93 @@
+---
+title: "NHL API" #TODO Update title
+# description: ""
+date: "11/12/2025"  #Update when live
+draft: true
+categories:
+  - R
+  - dataViz
+# Need to explore comments
+highlight-style: github
+---
+
+### Get All Game ids
+
+
+```{r}
+# Code to get all game ids
+# loop through each team in a certain season to get ids 
+
+teams <- c("ANA", "BOS", "BUF", "CAR", "CBJ", "CGY", "CHI", "COL", "DAL", "DET", "EDM", "FLA", "LAK", "MIN", "MTL", "NJD", "NSH", "NYI", "NYR", "OTT", "PHI", "PIT", "SEA", "SJS", "STL", "TBL", "TOR", "VAN", "VGK", "WPG", "WSH", "UTA")
+
+game_ids <- purrr::map(teams, \(team) {
+    url <- paste0("https://api-web.nhle.com/v1/club-schedule-season/", team,  "/20242025")
+
+    httr::GET(url) |> 
+        httr::content() |> 
+        purrr::pluck("games") |> 
+        purrr::map_chr(\(game) as.character(game$id))
+    
+}) |> 
+    purrr::list_c() |> 
+    unique()
+
+
+
+```
+
+### Test Loop
+
+
+```{r}
+
+# I should save team names or any other relevant data
+
+# game_ids <- c("2025020265", "2025020266", "2025020267") #Used for testing
+
+pim_df <- purrr::map(game_ids, \(game_id) {
+    url <- paste0("https://api-web.nhle.com/v1/wsc/game-story/", game_id)
+
+    pim_stats <- httr::GET(url) |> 
+        httr::content() |> 
+        purrr::pluck("summary", "teamGameStats") |> 
+        purrr::detect(\(x) x$category == "pim")
+
+    tibble::tibble(
+        game_id = game_id,
+        awayValue = pim_stats$awayValue,
+        homeValue = pim_stats$homeValue
+    ) 
+}) |> 
+    purrr::list_rbind()
+
+```
+
+## Graph It
+
+
+```{r}
+
+g1 <- pim_df |> 
+    ggplot2::ggplot(ggplot2::aes(x = homeValue, y = awayValue)) +
+    ggplot2::geom_count() +
+    ggplot2::geom_smooth(method = "lm", se = TRUE) +
+    ggpubr::stat_regline_equation(
+        ggplot2::aes(label = ggplot2::after_stat(eq.label)),
+        label.y = 60
+    ) +
+    ggpubr::stat_regline_equation(
+        ggplot2::aes(label = ggplot2::after_stat(rr.label)),
+        label.y = 58
+    ) +
+    ggplot2::theme_bw() +
+    ggplot2::labs(
+        x = "Home PIM",
+        y = "Away PIM"
+    )
+
+g1
+```
+
+<!-- TODO:  Look at the above graph, remove the outliers and redo everything -->
+
+Explain the previous graph, there are some outliers for games that had a ton of penalty mins.  These games should be removed 
