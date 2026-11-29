@@ -1,14 +1,5 @@
 source("renv/activate.R")
 
-# Cross-platform binary repo: RSPM auto-detects platform when you drop
-# the __linux__/<distro> segment. Falls back to CRAN's own binaries
-# on Windows since RSPM's generic endpoint doesn't always cover Windows well.
-options(repos = c(
-  CRAN = if (Sys.info()[["sysname"]] == "Windows") {
-    "https://cloud.r-project.org"
-  } else {
-    "https://packagemanager.posit.co/cran/__linux__/noble/latest"
-  }
-))
-
-options(pkgType = "binary")
+# Dated Posit Package Manager snapshot: renv rewrites this to the matching
+# binary URL on Linux, and Windows gets binaries from the same URL.
+options(repos = c(CRAN = "https://packagemanager.posit.co/cran/2026-11-27"))
