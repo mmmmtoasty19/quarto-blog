@@ -1,8 +1,9 @@
 name: Publish site
 
 on:
-  push:
-    branches: [main]
+  # TEMPORARY: re-enable after the first successful manual run
+  # push:
+  #   branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
